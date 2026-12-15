@@ -467,10 +467,15 @@ public class ButtonSettings extends SettingsPreferenceFragment
         // once someone gets it working again: hide it only for low-ram devices
         // (check ActivityManager.isLowRamDeviceStatic())
         unsupportedValues.add(Action.SPLIT_SCREEN.ordinal());
+        // LAUNCH_APP needs an app target this screen cannot pick, so don't offer it as a new choice.
+        unsupportedValues.add(Action.LAUNCH_APP.ordinal());
 
         for (int unsupportedValue: unsupportedValues) {
-            entries.remove(unsupportedValue);
-            values.remove(unsupportedValue);
+            int index = values.indexOf(Integer.toString(unsupportedValue));
+            if (index >= 0) {
+                entries.remove(index);
+                values.remove(index);
+            }
         }
 
         String[] actionEntries = entries.toArray(new String[0]);
@@ -527,6 +532,19 @@ public class ButtonSettings extends SettingsPreferenceFragment
 
         mEdgeLongSwipeAction.setEntries(actionEntries);
         mEdgeLongSwipeAction.setEntryValues(actionValues);
+
+        // Keep the summary for an already-stored LAUNCH_APP value, which is no longer listed.
+        for (ListPreference pref : Arrays.asList(mBackLongPressAction, mHomeLongPressAction,
+                mHomeDoubleTapAction, mMenuPressAction, mMenuLongPressAction, mAssistPressAction,
+                mAssistLongPressAction, mAppSwitchPressAction, mAppSwitchLongPressAction,
+                mNavigationBackLongPressAction, mNavigationHomeLongPressAction,
+                mNavigationHomeDoubleTapAction, mNavigationAppSwitchLongPressAction,
+                mEdgeLongSwipeAction)) {
+            if (pref != null
+                    && String.valueOf(Action.LAUNCH_APP.ordinal()).equals(pref.getValue())) {
+                pref.setSummary(res.getString(R.string.hardware_keys_action_launch_app));
+            }
+        }
     }
 
     @Override
