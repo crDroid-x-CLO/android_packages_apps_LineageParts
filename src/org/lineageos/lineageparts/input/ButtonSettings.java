@@ -570,14 +570,18 @@ public class ButtonSettings extends SettingsPreferenceFragment
     private void handleListChange(ListPreference pref, Object newValue, String setting) {
         String value = (String) newValue;
         int index = pref.findIndexOfValue(value);
-        pref.setSummary(pref.getEntries()[index]);
+        if (index >= 0) {
+            pref.setSummary(pref.getEntries()[index]);
+        }
         LineageSettings.System.putInt(getContentResolver(), setting, Integer.parseInt(value));
     }
 
     private void handleSystemListChange(ListPreference pref, Object newValue, String setting) {
         String value = (String) newValue;
         int index = pref.findIndexOfValue(value);
-        pref.setSummary(pref.getEntries()[index]);
+        if (index >= 0) {
+            pref.setSummary(pref.getEntries()[index]);
+        }
         Settings.System.putInt(getContentResolver(), setting, Integer.parseInt(value));
     }
 
